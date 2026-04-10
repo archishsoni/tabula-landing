@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabula — Consumer Bankruptcy, Rebuilt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0a0a0a;
+            --paper: #f6f4f0;
+            --cream: #ece8e1;
+            --warm-gray: #9e9589;
+            --accent: #c4553a;
+            --accent-soft: rgba(196, 85, 58, 0.08);
+            --sage: #4a6354;
+            --sage-soft: rgba(74, 99, 84, 0.08);
+            --serif: 'Instrument Serif', Georgia, serif;
+            --sans: 'DM Sans', -apple-system, sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; font-size: 16px; }
+
+        body {
+            font-family: var(--sans);
+            background: var(--paper);
+            color: var(--ink);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ═══════════ NAV ═══════════ */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 100;
+            padding: 1.25rem 3rem;
+            display: flex; justify-content: space-between; align-items: center;
+            backdrop-filter: blur(20px);
+            background: rgba(246, 244, 240, 0.85);
+            border-bottom: 1px solid rgba(10, 10, 10, 0.06);
+            transition: all 0.4s ease;
+        }
+
+        .nav-logo {
+            font-family: var(--serif); font-size: 1.5rem;
+            letter-spacing: -0.02em; color: var(--ink); text-decoration: none;
+        }
+
+        .nav-links { display: flex; gap: 2.5rem; align-items: center; list-style: none; }
+        .nav-links a { font-size: 0.85rem; color: var(--warm-gray); text-decoration: none; letter-spacing: 0.03em; transition: color 0.3s; }
+        .nav-links a:hover { color: var(--ink); }
+
+        .nav-cta {
+            font-size: 0.85rem !important; color: var(--paper) !important;
+            background: var(--ink); padding: 0.65rem 1.5rem; border-radius: 6px;
+            transition: all 0.3s ease !important;
+        }
+        .nav-cta:hover { background: var(--accent) !important; color: var(--paper) !important; }
+
+        /* ═══════════ HERO ═══════════ */
+        .hero {
+            min-height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; padding: 8rem 3rem 4rem; position: relative;
+        }
+
+        .hero-eyebrow {
+            font-family: var(--mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--warm-gray);
+            margin-bottom: 2rem;
+            animation: fadeInUp 0.8s ease both;
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .hero-eyebrow::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 1.2rem;
+            height: 1px;
+            background: var(--warm-gray);
+        }
+
+        .hero h1 {
+            font-family: var(--serif);
+            font-size: clamp(3.2rem, 7.5vw, 6.5rem);
+            line-height: 1.02; letter-spacing: -0.03em;
+            max-width: 900px; animation: fadeInUp 0.8s ease 0.1s both;
+        }
+        .hero h1 em { font-style: italic; color: var(--warm-gray); }
+
+        .hero-sub {
+            font-size: 1.2rem; line-height: 1.7; color: var(--warm-gray);
+            max-width: 540px; margin-top: 2rem; font-weight: 300;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .hero-actions {
+            display: flex; gap: 1rem; margin-top: 3rem;
+            animation: fadeInUp 0.8s ease 0.3s both;
+        }
+
+        .btn-primary {
+            font-family: var(--sans); font-size: 0.95rem; font-weight: 500;
+            color: var(--paper); background: var(--ink);
+            padding: 1rem 2.25rem; border: none; border-radius: 8px;
+            cursor: pointer; transition: all 0.35s ease; text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary:hover {
+            background: var(--accent); transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(196, 85, 58, 0.2);
+        }
+
+        .btn-ghost {
+            font-family: var(--sans); font-size: 0.95rem; font-weight: 400;
+            color: var(--ink); background: transparent;
+            padding: 1rem 2.25rem; border: 1.5px solid rgba(10, 10, 10, 0.15);
+            border-radius: 8px; cursor: pointer; transition: all 0.35s ease;
+            text-decoration: none; display: inline-block;
+        }
+        .btn-ghost:hover { border-color: var(--ink); transform: translateY(-2px); }
+
+        .hero-metrics {
+            display: flex; gap: 4rem; margin-top: 5rem; padding-top: 3rem;
+            border-top: 1px solid rgba(10, 10, 10, 0.08);
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+        .metric { display: flex; flex-direction: column; }
+        .metric-value { font-family: var(--serif); font-size: 2.5rem; letter-spacing: -0.03em; line-height: 1; }
+        .metric-label { font-size: 0.78rem; color: var(--warm-gray); margin-top: 0.5rem; letter-spacing: 0.02em; }
+
+        .hero::before {
+            content: ''; position: absolute; right: 3rem; top: 50%;
+            transform: translateY(-50%); width: 1px; height: 40%;
+            background: linear-gradient(to bottom, transparent, rgba(10,10,10,0.08), transparent);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scroll-hint {
+            position: absolute; bottom: 2.5rem; right: 3rem;
+            display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+            animation: fadeInUp 0.8s ease 0.5s both;
+        }
+        .scroll-hint span {
+            font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.15em;
+            text-transform: uppercase; color: var(--warm-gray); writing-mode: vertical-rl;
+        }
+        .scroll-line { width: 1px; height: 50px; background: var(--warm-gray); position: relative; overflow: hidden; }
+        .scroll-line::after {
+            content: ''; position: absolute; top: -100%; width: 100%; height: 100%;
+            background: var(--ink); animation: scrollDown 2s ease infinite;
+        }
+        @keyframes scrollDown { 0% { top: -100%; } 100% { top: 100%; } }
+
+        /* ═══════════ PROBLEM ═══════════ */
+        .problem { padding: 8rem 3rem; background: var(--ink); color: var(--paper); position: relative; }
+        .problem::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0;
+            height: 120px; background: linear-gradient(to bottom, var(--paper), var(--ink));
+        }
+        .section-label {
+            font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.15em;
+            text-transform: uppercase; color: var(--warm-gray); margin-bottom: 2rem;
+        }
+        .problem h2 {
+            font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.2rem);
+            line-height: 1.2; max-width: 700px; letter-spacing: -0.02em;
+        }
+        .problem h2 em { font-style: italic; color: var(--accent); }
+
+        .pain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 4rem; }
+        .pain-card {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 2.5rem; transition: all 0.4s ease;
+        }
+        .pain-card:hover { background: rgba(255, 255, 255, 0.06); }
+        .pain-number { font-family: var(--serif); font-size: 3rem; color: rgba(255, 255, 255, 0.08); line-height: 1; margin-bottom: 1.5rem; }
+        .pain-card h3 { font-family: var(--serif); font-size: 1.3rem; font-weight: 400; margin-bottom: 0.75rem; letter-spacing: -0.01em; }
+        .pain-card p { font-size: 0.88rem; line-height: 1.65; color: rgba(255, 255, 255, 0.5); font-weight: 300; }
+
+        /* ═══════════ HOW IT WORKS — VISUAL ═══════════ */
+        .how-it-works { padding: 8rem 3rem; position: relative; overflow: hidden; }
+
+        .how-header {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            margin-bottom: 5rem;
+        }
+        .how-header h2 {
+            font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.2rem);
+            line-height: 1.15; letter-spacing: -0.02em; max-width: 500px;
+        }
+        .how-header h2 em { font-style: italic; color: var(--warm-gray); }
+        .how-header p { font-size: 0.9rem; color: var(--warm-gray); max-width: 320px; text-align: right; line-height: 1.6; }
+
+        /* Interactive workflow demo */
+        .workflow-demo {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .workflow-track {
+            display: flex;
+            position: relative;
+            gap: 0;
+        }
+
+        .workflow-track::before {
+            content: '';
+            position: absolute;
+            top: 2.5rem;
+            left: 0; right: 0;
+            height: 1px;
+            background: rgba(10, 10, 10, 0.1);
+        }
+
+        .workflow-stage {
+            flex: 1;
+            padding: 0 1.5rem;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .stage-marker {
+            width: 50px; height: 50px;
+            border: 2px solid rgba(10, 10, 10, 0.12);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: var(--mono); font-size: 0.75rem; color: var(--warm-gray);
+            background: var(--paper);
+            position: relative; z-index: 2;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-bottom: 2rem;
+        }
+
+        .workflow-stage.active .stage-marker {
+            background: var(--ink); color: var(--paper);
+            border-color: var(--ink);
+            transform: scale(1.1);
+        }
+
+        .workflow-stage.completed .stage-marker {
+            background: var(--sage); color: var(--paper);
+            border-color: var(--sage);
+        }
+
+        .stage-content h3 {
+            font-family: var(--serif); font-size: 1.3rem; font-weight: 400;
+            letter-spacing: -0.01em; margin-bottom: 0.75rem;
+            transition: color 0.3s;
+        }
+
+        .workflow-stage.active .stage-content h3 { color: var(--ink); }
+        .workflow-stage:not(.active) .stage-content h3 { color: var(--warm-gray); }
+
+        .stage-content p {
+            font-size: 0.85rem; line-height: 1.65; color: var(--warm-gray);
+            font-weight: 300; max-width: 260px;
+        }
+
+        .stage-time {
+            font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.08em;
+            text-transform: uppercase; color: var(--accent);
+            margin-top: 1rem; opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .workflow-stage.active .stage-time { opacity: 1; }
+
+        /* Live preview panel */
+        .workflow-preview {
+            margin-top: 4rem;
+            background: var(--ink);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            min-height: 340px;
+        }
+
+        .preview-bar {
+            display: flex; align-items: center; gap: 0.5rem;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .preview-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .preview-dot:nth-child(1) { background: #ff5f57; }
+        .preview-dot:nth-child(2) { background: #febc2e; }
+        .preview-dot:nth-child(3) { background: #28c840; }
+        .preview-filename {
+            font-family: var(--mono); font-size: 0.7rem; color: var(--warm-gray);
+            margin-left: 0.75rem;
+        }
+
+        .preview-body {
+            padding: 2rem;
+            font-family: var(--mono); font-size: 0.78rem;
+            color: var(--warm-gray); line-height: 2.2;
+            position: relative;
+        }
+
+        .preview-panel {
+            display: none;
+            animation: panelFadeIn 0.5s ease both;
+        }
+        .preview-panel.active { display: block; }
+
+        @keyframes panelFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .preview-body .hl { color: var(--accent); }
+        .preview-body .ok { color: var(--sage); }
+        .preview-body .dim { color: rgba(255,255,255,0.2); }
+        .preview-body .wt { color: var(--paper); }
+
+        .typing-cursor {
+            display: inline-block; width: 8px; height: 15px;
+            background: var(--accent); margin-left: 2px;
+            animation: blink 1s step-end infinite; vertical-align: text-bottom;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        /* Progress bar under preview */
+        .workflow-progress {
+            height: 3px; background: rgba(255,255,255,0.06);
+            position: relative; overflow: hidden;
+        }
+        .workflow-progress-fill {
+            height: 100%; background: var(--sage);
+            transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* ═══════════ FEATURES ═══════════ */
+        .features { padding: 8rem 3rem; background: var(--cream); }
+        .features-header { text-align: center; margin-bottom: 5rem; }
+        .features-header h2 { font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.2rem); letter-spacing: -0.02em; }
+        .features-header h2 em { font-style: italic; color: var(--warm-gray); }
+
+        .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; max-width: 1100px; margin: 0 auto; }
+
+        .feature-card {
+            background: var(--paper); border-radius: 12px; padding: 3rem;
+            border: 1px solid rgba(10, 10, 10, 0.05); transition: all 0.4s ease;
+            position: relative; overflow: hidden;
+        }
+        .feature-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(10, 10, 10, 0.06); }
+        .feature-card::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+            background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease;
+        }
+        .feature-card:hover::after { transform: scaleX(1); }
+
+        .feature-icon {
+            font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--accent); background: var(--accent-soft);
+            padding: 0.4rem 0.8rem; border-radius: 4px; display: inline-block; margin-bottom: 1.5rem;
+        }
+        .feature-card h3 { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; margin-bottom: 1rem; letter-spacing: -0.01em; }
+        .feature-card p { font-size: 0.88rem; line-height: 1.65; color: var(--warm-gray); font-weight: 300; }
+
+        .feature-card.featured {
+            grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr;
+            gap: 3rem; align-items: center;
+        }
+
+        .feature-visual {
+            background: var(--ink); border-radius: 8px; padding: 2rem;
+            font-family: var(--mono); font-size: 0.75rem; color: var(--warm-gray);
+            line-height: 2; position: relative; overflow: hidden;
+        }
+        .feature-visual .line { display: block; }
+        .feature-visual .highlight { color: var(--accent); }
+        .feature-visual .success { color: var(--sage); }
+
+        /* ═══════════ COMPARISON ═══════════ */
+        .comparison { padding: 8rem 3rem; }
+        .comparison h2 { font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.2rem); letter-spacing: -0.02em; text-align: center; margin-bottom: 4rem; }
+        .comparison h2 em { font-style: italic; color: var(--warm-gray); }
+
+        .compare-table { max-width: 900px; margin: 0 auto; border-collapse: collapse; width: 100%; }
+        .compare-table th {
+            font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--warm-gray); text-align: left;
+            padding: 1rem 1.5rem; border-bottom: 2px solid var(--ink);
+        }
+        .compare-table th:last-child { text-align: center; color: var(--accent); }
+        .compare-table td { font-size: 0.9rem; padding: 1.2rem 1.5rem; border-bottom: 1px solid rgba(10, 10, 10, 0.06); color: var(--warm-gray); }
+        .compare-table td:first-child { color: var(--ink); font-weight: 400; }
+        .compare-table td:last-child { text-align: center; color: var(--ink); font-weight: 500; }
+        .check { color: var(--sage); }
+        .cross { color: var(--warm-gray); opacity: 0.3; }
+
+        /* ═══════════ SOCIAL PROOF ═══════════ */
+        .proof { padding: 8rem 3rem; background: var(--ink); color: var(--paper); }
+        .proof-header { text-align: center; margin-bottom: 4rem; }
+        .proof-header h2 { font-family: var(--serif); font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.02em; }
+        .proof-header h2 em { font-style: italic; color: var(--warm-gray); }
+
+        .testimonial-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; max-width: 1100px; margin: 0 auto; }
+        .testimonial {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px; padding: 2.5rem;
+        }
+        .testimonial blockquote { font-family: var(--serif); font-size: 1.1rem; font-style: italic; line-height: 1.55; color: rgba(255, 255, 255, 0.85); margin-bottom: 1.5rem; }
+        .testimonial-author { font-size: 0.8rem; color: var(--warm-gray); }
+        .testimonial-author strong { display: block; color: var(--paper); font-weight: 500; margin-bottom: 0.2rem; }
+
+        /* ═══════════ PRICING ═══════════ */
+        .pricing { padding: 8rem 3rem; }
+        .pricing-header { text-align: center; margin-bottom: 4rem; }
+        .pricing-header h2 { font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.2rem); letter-spacing: -0.02em; }
+        .pricing-header h2 em { font-style: italic; color: var(--warm-gray); }
+        .pricing-header p { font-size: 0.95rem; color: var(--warm-gray); margin-top: 1rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+        .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; max-width: 1100px; margin: 0 auto; }
+        .pricing-card { border: 1px solid rgba(10, 10, 10, 0.1); border-radius: 12px; padding: 3rem; position: relative; transition: all 0.4s ease; }
+        .pricing-card:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(10, 10, 10, 0.06); }
+        .pricing-card.popular { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+
+        .pricing-tier { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--warm-gray); margin-bottom: 1.5rem; }
+        .pricing-amount { font-family: var(--serif); font-size: 3rem; letter-spacing: -0.03em; line-height: 1; }
+        .pricing-period { font-size: 0.85rem; color: var(--warm-gray); margin-top: 0.35rem; }
+        .pricing-desc { font-size: 0.88rem; color: var(--warm-gray); margin: 1.5rem 0; line-height: 1.5; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(158, 149, 137, 0.2); }
+        .pricing-features { list-style: none; margin-bottom: 2rem; }
+        .pricing-features li { font-size: 0.85rem; padding: 0.5rem 0; color: var(--warm-gray); display: flex; align-items: center; gap: 0.5rem; }
+        .pricing-features li::before { content: '\2713'; color: var(--sage); font-weight: 600; font-size: 0.75rem; }
+        .popular .pricing-features li::before { color: var(--accent); }
+        .pricing-card .btn-primary { width: 100%; text-align: center; display: block; }
+        .popular .btn-primary { background: var(--paper); color: var(--ink); }
+        .popular .btn-primary:hover { background: var(--accent); color: var(--paper); }
+
+        /* ═══════════ CONTACT ═══════════ */
+        .contact { padding: 8rem 3rem; background: var(--cream); }
+        .contact-inner {
+            max-width: 1100px; margin: 0 auto;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start;
+        }
+        .contact-left h2 { font-family: var(--serif); font-size: clamp(2rem, 3.5vw, 2.8rem); letter-spacing: -0.02em; margin-bottom: 1.5rem; }
+        .contact-left h2 em { font-style: italic; color: var(--warm-gray); }
+        .contact-left p { font-size: 0.95rem; color: var(--warm-gray); line-height: 1.7; margin-bottom: 2.5rem; }
+
+        .contact-detail {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 1rem 0; border-top: 1px solid rgba(10,10,10,0.08);
+        }
+        .contact-detail:last-child { border-bottom: 1px solid rgba(10,10,10,0.08); }
+        .contact-detail-label {
+            font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--warm-gray); min-width: 80px;
+        }
+        .contact-detail-value { font-size: 0.9rem; color: var(--ink); }
+
+        .contact-form { display: flex; flex-direction: column; gap: 1.25rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-group label {
+            font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--warm-gray);
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            font-family: var(--sans); font-size: 0.9rem;
+            padding: 0.9rem 1rem; border: 1.5px solid rgba(10, 10, 10, 0.1);
+            border-radius: 8px; background: var(--paper); color: var(--ink);
+            transition: border-color 0.3s; outline: none; resize: vertical;
+        }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--ink);
+        }
+        .form-group textarea { min-height: 120px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+        .form-submit { margin-top: 0.5rem; }
+
+        /* ═══════════ FINAL CTA ═══════════ */
+        .final-cta { padding: 10rem 3rem; text-align: center; position: relative; overflow: hidden; }
+        .final-cta::before {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); width: 600px; height: 600px;
+            background: radial-gradient(circle, var(--accent-soft) 0%, transparent 70%);
+            border-radius: 50%; pointer-events: none;
+        }
+        .final-cta h2 {
+            font-family: var(--serif); font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+            letter-spacing: -0.03em; line-height: 1.1; max-width: 700px;
+            margin: 0 auto 1.5rem; position: relative;
+        }
+        .final-cta h2 em { font-style: italic; color: var(--warm-gray); }
+        .final-cta p {
+            font-size: 1.05rem; color: var(--warm-gray); max-width: 450px;
+            margin: 0 auto 2.5rem; line-height: 1.6;
+        }
+
+        /* ═══════════ FOOTER ═══════════ */
+        footer {
+            padding: 4rem 3rem; border-top: 1px solid rgba(10, 10, 10, 0.08);
+        }
+        .footer-top {
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 3rem; margin-bottom: 4rem;
+        }
+        .footer-brand { max-width: 280px; }
+        .footer-brand-name { font-family: var(--serif); font-size: 1.5rem; color: var(--ink); margin-bottom: 1rem; }
+        .footer-brand p { font-size: 0.85rem; color: var(--warm-gray); line-height: 1.6; }
+        .footer-col h4 {
+            font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.12em;
+            text-transform: uppercase; color: var(--warm-gray); margin-bottom: 1.25rem;
+        }
+        .footer-col ul { list-style: none; }
+        .footer-col li { margin-bottom: 0.75rem; }
+        .footer-col a { font-size: 0.85rem; color: var(--ink); text-decoration: none; transition: color 0.3s; opacity: 0.7; }
+        .footer-col a:hover { opacity: 1; }
+
+        .footer-bottom {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-top: 2rem; border-top: 1px solid rgba(10, 10, 10, 0.08);
+        }
+        .footer-copy { font-size: 0.75rem; color: var(--warm-gray); }
+        .footer-legal { display: flex; gap: 1.5rem; }
+        .footer-legal a { font-size: 0.75rem; color: var(--warm-gray); text-decoration: none; transition: color 0.3s; }
+        .footer-legal a:hover { color: var(--ink); }
+
+        /* ═══════════ LEGAL PAGES ═══════════ */
+        .legal-page { padding: 10rem 3rem 6rem; max-width: 750px; margin: 0 auto; }
+        .legal-page h1 { font-family: var(--serif); font-size: 2.8rem; letter-spacing: -0.02em; margin-bottom: 1rem; }
+        .legal-page .last-updated { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--warm-gray); margin-bottom: 3rem; }
+        .legal-page h2 { font-family: var(--serif); font-size: 1.4rem; font-weight: 400; margin: 2.5rem 0 1rem; letter-spacing: -0.01em; }
+        .legal-page p, .legal-page li { font-size: 0.9rem; line-height: 1.8; color: var(--warm-gray); margin-bottom: 1rem; }
+        .legal-page ul { padding-left: 1.5rem; }
+
+        /* ═══════════ RESPONSIVE ═══════════ */
+        @media (max-width: 900px) {
+            nav { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+            .hero { padding: 7rem 1.5rem 3rem; }
+            .hero-metrics { flex-direction: column; gap: 2rem; }
+            .pain-grid { grid-template-columns: 1fr; }
+            .workflow-track { flex-direction: column; gap: 2rem; }
+            .workflow-track::before { display: none; }
+            .feature-grid { grid-template-columns: 1fr; }
+            .feature-card.featured { grid-column: span 1; grid-template-columns: 1fr; }
+            .testimonial-grid { grid-template-columns: 1fr; }
+            .pricing-grid { grid-template-columns: 1fr; }
+            .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+            .footer-top { grid-template-columns: 1fr 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .problem, .how-it-works, .features, .comparison, .proof, .pricing, .contact, .final-cta { padding: 5rem 1.5rem; }
+            footer { padding: 3rem 1.5rem; }
+            .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+            .hero-actions { flex-direction: column; }
+        }
+
+        /* ═══════════ SCROLL ANIMATIONS ═══════════ */
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <!-- NAV -->
+    <nav>
+        <a href="/" class="nav-logo">Tabula</a>
+        <ul class="nav-links">
+            <li><a href="#how">How It Works</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="https://api.leadconnectorhq.com/widget/bookings/cybersphere-ai-implementation-strategy-call" target="_blank" class="nav-cta">Book a Demo</a></li>
+        </ul>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-eyebrow">Consumer bankruptcy</div>
+        <h1>Four-hour petitions,<br><em>in twenty-five minutes.</em></h1>
+        <p class="hero-sub">Tabula ingests client documents, runs the means test, and generates court-ready petitions — so your paralegals stop doing data entry and start doing real work.</p>
+        <div class="hero-actions">
+            <a href="https://api.leadconnectorhq.com/widget/bookings/cybersphere-ai-implementation-strategy-call" target="_blank" class="btn-primary">Book a Demo</a>
+            <a href="#how" class="btn-ghost">See How It Works</a>
+        </div>
+        <div class="hero-metrics">
+            <div class="metric">
+                <span class="metric-value">25 min</span>
+                <span class="metric-label">Average petition prep time</span>
+            </div>
+            <div class="metric">
+                <span class="metric-value">99.4%</span>
+                <span class="metric-label">Means test accuracy</span>
+            </div>
+            <div class="metric">
+                <span class="metric-value">2.5x</span>
+                <span class="metric-label">More cases per paralegal</span>
+            </div>
+        </div>
+        <div class="scroll-hint">
+            <span>Scroll</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- PROBLEM -->
+    <section class="problem">
+        <span class="section-label">The problem</span>
+        <h2 class="reveal">Best Case was built in 2004.<br>Your caseload wasn't <em>this heavy</em> in 2004.</h2>
+        <div class="pain-grid">
+            <div class="pain-card reveal">
+                <div class="pain-number">01</div>
+                <h3>Manual data entry, every case</h3>
+                <p>Your team re-types pay stubs, tax returns, and bank statements into petition software. For every single client. Hundreds of times a month.</p>
+            </div>
+            <div class="pain-card reveal">
+                <div class="pain-number">02</div>
+                <h3>Means test miscalculations</h3>
+                <p>One wrong number on the means test means a Chapter 7 dismissal or a client forced into a Chapter 13 they can't afford. The math is formulaic — but the stakes aren't.</p>
+            </div>
+            <div class="pain-card reveal">
+                <div class="pain-number">03</div>
+                <h3>Paralegals buried in forms</h3>
+                <p>Schedules A through J. Statement of Financial Affairs. Creditor matrices. Your most capable people spend 80% of their day on clerical work instead of client care.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works" id="how">
+        <div class="how-header">
+            <h2 class="reveal">From documents <em>to docket-ready</em></h2>
+            <p class="reveal">Four steps. No data entry. No re-typing. No second-guessing the means test.</p>
+        </div>
+
+        <div class="workflow-demo reveal">
+            <div class="workflow-track">
+                <div class="workflow-stage active" data-stage="0">
+                    <div class="stage-marker">01</div>
+                    <div class="stage-content">
+                        <h3>Upload documents</h3>
+                        <p>Drop in pay stubs, tax returns, bank statements, credit reports — any format. Extracted in seconds.</p>
+                        <div class="stage-time">~15 seconds</div>
+                    </div>
+                </div>
+                <div class="workflow-stage" data-stage="1">
+                    <div class="stage-marker">02</div>
+                    <div class="stage-content">
+                        <h3>Automatic means test</h3>
+                        <p>Chapter 7 vs. 13 eligibility calculated instantly, with optimization suggestions for the best outcome.</p>
+                        <div class="stage-time">~3 seconds</div>
+                    </div>
+                </div>
+                <div class="workflow-stage" data-stage="2">
+                    <div class="stage-marker">03</div>
+                    <div class="stage-content">
+                        <h3>Petition generates</h3>
+                        <p>Schedules A-J, SOFA, creditor matrix — populated and formatted to your district's local rules.</p>
+                        <div class="stage-time">~8 minutes</div>
+                    </div>
+                </div>
+                <div class="workflow-stage" data-stage="3">
+                    <div class="stage-marker">04</div>
+                    <div class="stage-content">
+                        <h3>Review and file</h3>
+                        <p>Your attorney reviews the complete petition. Approve, edit, or flag — then file directly to ECF.</p>
+                        <div class="stage-time">~15 minutes</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workflow-preview">
+                <div class="preview-bar">
+                    <div class="preview-dot"></div>
+                    <div class="preview-dot"></div>
+                    <div class="preview-dot"></div>
+                    <span class="preview-filename">tabula — live workflow</span>
+                </div>
+                <div class="preview-body">
+                    <!-- Panel 0: Upload -->
+                    <div class="preview-panel active" data-panel="0">
+                        <span class="dim">// document ingestion</span><br><br>
+                        <span class="wt">Scanning uploaded files...</span><br>
+                        <span class="hl">&#10148;</span> W2_2025_johnson.pdf <span class="dim">—</span> <span class="ok">income extracted</span><br>
+                        <span class="hl">&#10148;</span> chase_bank_oct-mar.pdf <span class="dim">—</span> <span class="ok">6 statements parsed</span><br>
+                        <span class="hl">&#10148;</span> equifax_pull_040926.pdf <span class="dim">—</span> <span class="ok">23 creditors identified</span><br>
+                        <span class="hl">&#10148;</span> paystub_march_2026.pdf <span class="dim">—</span> <span class="ok">CMI: $4,218/mo</span><br>
+                        <span class="hl">&#10148;</span> tax_return_2025.pdf <span class="dim">—</span> <span class="ok">AGI: $52,440</span><br><br>
+                        <span class="ok">&#10004; 5 documents processed &middot; 0 errors &middot; ready for means test</span>
+                    </div>
+                    <!-- Panel 1: Means Test -->
+                    <div class="preview-panel" data-panel="1">
+                        <span class="dim">// means test calculation — Form 122A</span><br><br>
+                        <span class="wt">Current Monthly Income (CMI)</span> <span class="dim">.........</span> <span class="hl">$4,218.00</span><br>
+                        <span class="wt">State Median (TX, household of 3)</span> <span class="dim">...</span> <span class="hl">$6,998.00</span><br><br>
+                        <span class="ok">&#10004; Below median — Chapter 7 presumption does not arise</span><br><br>
+                        <span class="dim">// optimization check</span><br>
+                        <span class="wt">IRS Local Standard (housing)</span> <span class="dim">........</span> applied<br>
+                        <span class="wt">Vehicle operating expense</span> <span class="dim">..........</span> applied<br>
+                        <span class="wt">Payroll tax deduction</span> <span class="dim">..............</span> <span class="hl">+$127 found</span><br><br>
+                        <span class="ok">&#10004; Means test passed &middot; Chapter 7 eligible &middot; 1 additional deduction applied</span>
+                    </div>
+                    <!-- Panel 2: Petition -->
+                    <div class="preview-panel" data-panel="2">
+                        <span class="dim">// petition generation — Eastern District of Texas</span><br><br>
+                        <span class="wt">Schedule A/B</span> <span class="dim">—</span> Property <span class="dim">............</span> <span class="ok">&#10004; 12 items</span><br>
+                        <span class="wt">Schedule C</span> <span class="dim">—</span> Exemptions <span class="dim">...........</span> <span class="ok">&#10004; TX state exemptions applied</span><br>
+                        <span class="wt">Schedule D</span> <span class="dim">—</span> Secured Claims <span class="dim">......</span> <span class="ok">&#10004; 2 creditors</span><br>
+                        <span class="wt">Schedule E/F</span> <span class="dim">—</span> Unsecured Claims <span class="dim">..</span> <span class="ok">&#10004; 21 creditors</span><br>
+                        <span class="wt">Schedule I</span> <span class="dim">—</span> Income <span class="dim">..............</span> <span class="ok">&#10004; from pay stubs</span><br>
+                        <span class="wt">Schedule J</span> <span class="dim">—</span> Expenses <span class="dim">............</span> <span class="ok">&#10004; from bank analysis</span><br>
+                        <span class="wt">SOFA</span> <span class="dim">—</span> Statement of Financial Affairs <span class="dim">..</span> <span class="ok">&#10004; 28 questions</span><br>
+                        <span class="wt">Creditor Matrix</span> <span class="dim">.....................</span> <span class="ok">&#10004; 23 addresses verified</span><br><br>
+                        <span class="ok">&#10004; Petition complete &middot; formatted for E.D. Tex. local rules</span>
+                    </div>
+                    <!-- Panel 3: Review -->
+                    <div class="preview-panel" data-panel="3">
+                        <span class="dim">// final review summary</span><br><br>
+                        <span class="wt">Case:</span> <span class="hl">Johnson, Marcus A.</span> — Chapter 7 Voluntary<br>
+                        <span class="wt">District:</span> Eastern District of Texas<br>
+                        <span class="wt">Filing readiness:</span> <span class="ok">98%</span><br><br>
+                        <span class="dim">// flagged for attorney review</span><br>
+                        <span class="hl">&#9888;</span> Schedule C — verify homestead exemption value ($240,000)<br>
+                        <span class="hl">&#9888;</span> SOFA Q.18 — confirm no transfers in prior 2 years<br><br>
+                        <span class="wt">Documents generated:</span> 14 files &middot; 47 pages<br>
+                        <span class="wt">Prep time:</span> 22 minutes<br>
+                        <span class="wt">Estimated manual time:</span> <span class="dim">4 hours 15 minutes</span><br><br>
+                        <span class="ok">&#10004; Ready for ECF submission &middot; awaiting attorney approval</span>
+                    </div>
+                </div>
+                <div class="workflow-progress">
+                    <div class="workflow-progress-fill" style="width: 25%"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="features" id="features">
+        <div class="features-header">
+            <span class="section-label">Capabilities</span>
+            <h2 class="reveal">Everything <em>between intake and filing</em></h2>
+        </div>
+        <div class="feature-grid">
+            <div class="feature-card featured reveal">
+                <div>
+                    <span class="feature-icon">Core Engine</span>
+                    <h3>Intelligent Document Extraction</h3>
+                    <p>Upload any client document — pay stubs, W-2s, 1099s, bank statements, tax returns, credit reports. Our extraction engine reads, categorizes, and structures the financial data automatically. No OCR template setup. No manual field mapping. It just works.</p>
+                </div>
+                <div class="feature-visual">
+                    <span class="line">$ processing client_docs/</span>
+                    <span class="line">&nbsp;&nbsp;<span class="highlight">&#10148;</span> W2_2025.pdf &mdash; extracted</span>
+                    <span class="line">&nbsp;&nbsp;<span class="highlight">&#10148;</span> chase_stmts.pdf &mdash; 6 months parsed</span>
+                    <span class="line">&nbsp;&nbsp;<span class="highlight">&#10148;</span> equifax_report.pdf &mdash; 23 creditors</span>
+                    <span class="line">&nbsp;&nbsp;<span class="highlight">&#10148;</span> paystub_mar.pdf &mdash; CMI calculated</span>
+                    <span class="line">&nbsp;</span>
+                    <span class="line"><span class="success">&#10004; Means test: Chapter 7 eligible</span></span>
+                    <span class="line"><span class="success">&#10004; Petition draft ready for review</span></span>
+                </div>
+            </div>
+            <div class="feature-card reveal">
+                <span class="feature-icon">Automation</span>
+                <h3>Means Test Optimizer</h3>
+                <p>Goes beyond calculation. Identifies legal deductions your team might miss — IRS local standards, actual expenses, special circumstances — to give every client their best shot at Chapter 7 eligibility.</p>
+            </div>
+            <div class="feature-card reveal">
+                <span class="feature-icon">Intelligence</span>
+                <h3>Trustee Pattern Analysis</h3>
+                <p>After hundreds of cases, the system learns what your local trustees flag, challenge, and accept. Surface potential objections before filing — not after the 341 meeting.</p>
+            </div>
+            <div class="feature-card reveal">
+                <span class="feature-icon">Compliance</span>
+                <h3>District-Aware Filing</h3>
+                <p>Local rules vary across 90+ bankruptcy districts. Tabula auto-formats to your district's specific requirements — exemptions, local forms, cover sheets, and filing conventions.</p>
+            </div>
+            <div class="feature-card reveal">
+                <span class="feature-icon">Workflow</span>
+                <h3>Case Pipeline Dashboard</h3>
+                <p>See every case at a glance — intake stage, document status, filing readiness score, upcoming deadlines. Know which cases need attention without digging through files.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- COMPARISON -->
+    <section class="comparison">
+        <h2 class="reveal">Not <em>another form filler</em></h2>
+        <table class="compare-table reveal">
+            <thead>
+                <tr>
+                    <th>Capability</th>
+                    <th>Legacy Software</th>
+                    <th>Tabula</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>Document data extraction</td><td><span class="cross">Manual entry</span></td><td><span class="check">Automatic</span></td></tr>
+                <tr><td>Means test optimization</td><td><span class="cross">Calculator only</span></td><td><span class="check">AI-optimized</span></td></tr>
+                <tr><td>Creditor matrix from credit report</td><td><span class="cross">Re-type manually</span></td><td><span class="check">Auto-populated</span></td></tr>
+                <tr><td>Trustee objection prediction</td><td><span class="cross">Not available</span></td><td><span class="check">Pattern-based alerts</span></td></tr>
+                <tr><td>District-specific formatting</td><td><span class="cross">Partial</span></td><td><span class="check">Full automation</span></td></tr>
+                <tr><td>Average petition prep time</td><td><span class="cross">3-5 hours</span></td><td><span class="check">25 minutes</span></td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- SOCIAL PROOF -->
+    <section class="proof">
+        <div class="proof-header">
+            <span class="section-label">Early Access</span>
+            <h2 class="reveal">What firms are <em>saying</em></h2>
+        </div>
+        <div class="testimonial-grid">
+            <div class="testimonial reveal">
+                <blockquote>"We went from 80 petitions a month to 200 without adding a single paralegal. The means test optimization alone paid for the subscription ten times over."</blockquote>
+                <div class="testimonial-author"><strong>Managing Partner</strong>High-volume Chapter 7 practice, Texas</div>
+            </div>
+            <div class="testimonial reveal">
+                <blockquote>"My team used to spend four hours per petition on data entry. Now they spend twenty minutes reviewing what the system already built. The quality is better, too."</blockquote>
+                <div class="testimonial-author"><strong>Senior Paralegal</strong>Consumer bankruptcy firm, Florida</div>
+            </div>
+            <div class="testimonial reveal">
+                <blockquote>"The trustee pattern feature is something I didn't know I needed. We caught two potential objections before filing last week. That's never happened before."</blockquote>
+                <div class="testimonial-author"><strong>Bankruptcy Attorney</strong>Solo practitioner, Ohio</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="pricing" id="pricing">
+        <div class="pricing-header">
+            <span class="section-label">Pricing</span>
+            <h2 class="reveal">Scales with <em>your caseload</em></h2>
+            <p class="reveal">No per-seat fees. No long-term contracts. Cancel anytime.</p>
+        </div>
+        <div class="pricing-grid">
+            <div class="pricing-card reveal">
+                <span class="pricing-tier">Solo</span>
+                <div class="pricing-amount">$199</div>
+                <div class="pricing-period">per month</div>
+                <p class="pricing-desc">For solo practitioners and small firms getting started.</p>
+                <ul class="pricing-features">
+                    <li>Up to 25 petitions / month</li>
+                    <li>Document extraction</li>
+                    <li>Means test calculator</li>
+                    <li>Schedules + SOFA generation</li>
+                    <li>Email support</li>
+                </ul>
+                <a href="https://api.leadconnectorhq.com/widget/bookings/cybersphere-ai-implementation-strategy-call" target="_blank" class="btn-primary">Start Free Trial</a>
+            </div>
+            <div class="pricing-card popular reveal">
+                <span class="pricing-tier">Growth</span>
+                <div class="pricing-amount">$499</div>
+                <div class="pricing-period">per month</div>
+                <p class="pricing-desc">For high-volume firms ready to scale without hiring.</p>
+                <ul class="pricing-features">
+                    <li>Up to 100 petitions / month</li>
+                    <li>Everything in Solo</li>
+                    <li>Means test optimizer</li>
+                    <li>Trustee pattern analysis</li>
+                    <li>District-aware formatting</li>
+                    <li>Priority support</li>
+                </ul>
+                <a href="https://api.leadconnectorhq.com/widget/bookings/cybersphere-ai-implementation-strategy-call" target="_blank" class="btn-primary">Start Free Trial</a>
+            </div>
+            <div class="pricing-card reveal">
+                <span class="pricing-tier">Enterprise</span>
+                <div class="pricing-amount">Custom</div>
+                <div class="pricing-period">volume-based</div>
+                <p class="pricing-desc">For firms filing 100+ petitions monthly across offices.</p>
+                <ul class="pricing-features">
+                    <li>Unlimited petitions</li>
+                    <li>Everything in Growth</li>
+                    <li>Multi-office dashboard</li>
+                    <li>ECF direct filing integration</li>
+                    <li>Custom training + onboarding</li>
+                    <li>Dedicated account manager</li>
+                </ul>
+                <a href="https://api.leadconnectorhq.com/widget/bookings/cybersphere-ai-implementation-strategy-call" target="_blank" class="btn-primary">Contact Sales</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact" id="contact">
+        <div class="contact-inner">
+            <div class="contact-left reveal">
+                <span class="section-label">Get in touch</span>
+                <h2>Let's talk about <em>your caseload</em></h2>
+                <p>Whether you're filing 20 petitions a month or 200, we'll show you exactly how Tabula fits into your workflow. No pressure, no pitch deck — just a live walkthrough with your own case data.</p>
+                <div class="contact-detail">
+                    <span class="contact-detail-label">Response</span>
+                    <span class="contact-detail-value">Within 4 business hours</span>
+                </div>
+                <div class="contact-detail">
+                    <span class="contact-detail-label">Demo</span>
+                    <span class="contact-detail-value">15 minutes, live with your data</span>
+                </div>
+                <div class="contact-detail">
+                    <span class="contact-detail-label">Trial</span>
+                    <span class="contact-detail-value">14 days, no credit card required</span>
+                </div>
+            </div>
+            <form class="contact-form reveal" onsubmit="event.preventDefault(); this.querySelector('.form-submit .btn-primary').textContent = 'Message Sent'; this.querySelector('.form-submit .btn-primary').style.background = '#4a6354';">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" placeholder="Jane Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="firm">Firm Name</label>
+                        <input type="text" id="firm" name="firm" placeholder="Doe Law Group">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" placeholder="jane@doelaw.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="volume">Monthly Filing Volume</label>
+                        <select id="volume" name="volume">
+                            <option value="">Select range</option>
+                            <option value="1-25">1 – 25 petitions</option>
+                            <option value="26-75">26 – 75 petitions</option>
+                            <option value="76-150">76 – 150 petitions</option>
+                            <option value="150+">150+ petitions</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" placeholder="Tell us about your practice and what you're looking for..."></textarea>
+                </div>
+                <div class="form-submit">
+                    <button type="submit" class="btn-primary" style="width:100%; text-align:center;">Send Message</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final-cta">
+        <h2 class="reveal">Stop re-typing<br><em>pay stubs.</em></h2>
+        <p class="reveal">Join the firms preparing twice the petitions in half the time. Book a 15-minute demo and see your first petition built live.</p>
+        <a href="https://api.leadconnectorhq.com/widget/bookings/cybersphere-ai-implementation-strategy-call" target="_blank" class="btn-primary reveal">Book Your Demo</a>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-top">
+            <div class="footer-brand">
+                <div class="footer-brand-name">Tabula</div>
+                <p>The modern workspace for consumer bankruptcy attorneys. From documents to docket-ready, without the data entry.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Product</h4>
+                <ul>
+                    <li><a href="#how">How It Works</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                    <li><a href="https://api.leadconnectorhq.com/widget/bookings/cybersphere-ai-implementation-strategy-call" target="_blank">Book a Demo</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#contact">Contact</a></li>
+                    <li><a href="security.html">Security</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="privacy.html">Privacy Policy</a></li>
+                    <li><a href="terms.html">Terms of Service</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span class="footer-copy">&copy; 2026 Tabula. All rights reserved.</span>
+            <div class="footer-legal">
+                <a href="privacy.html">Privacy</a>
+                <a href="terms.html">Terms</a>
+                <a href="security.html">Security</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Scroll reveal
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -50px 0px' });
+        reveals.forEach(el => observer.observe(el));
+
+        // Workflow interactive
+        const stages = document.querySelectorAll('.workflow-stage');
+        const panels = document.querySelectorAll('.preview-panel');
+        const progressFill = document.querySelector('.workflow-progress-fill');
+        const previewFilename = document.querySelector('.preview-filename');
+        const filenames = [
+            'tabula — document ingestion',
+            'tabula — means test analysis',
+            'tabula — petition generation',
+            'tabula — review summary'
+        ];
+
+        let currentStage = 0;
+        let autoplayTimer;
+
+        function setStage(index) {
+            stages.forEach((s, i) => {
+                s.classList.remove('active');
+                if (i < index) s.classList.add('completed');
+                else s.classList.remove('completed');
+            });
+            stages[index].classList.add('active');
+
+            panels.forEach(p => p.classList.remove('active'));
+            panels[index].classList.add('active');
+
+            progressFill.style.width = ((index + 1) / stages.length * 100) + '%';
+            previewFilename.textContent = filenames[index];
+            currentStage = index;
+        }
+
+        stages.forEach((stage, i) => {
+            stage.addEventListener('click', () => {
+                setStage(i);
+                clearInterval(autoplayTimer);
+                startAutoplay();
+            });
+        });
+
+        function startAutoplay() {
+            autoplayTimer = setInterval(() => {
+                const next = (currentStage + 1) % stages.length;
+                setStage(next);
+            }, 4000);
+        }
+
+        startAutoplay();
+
+        // Nav scroll
+        const nav = document.querySelector('nav');
+        window.addEventListener('scroll', () => {
+            nav.style.borderBottomColor = window.scrollY > 100
+                ? 'rgba(10, 10, 10, 0.1)' : 'rgba(10, 10, 10, 0.06)';
+        });
+    </script>
+
+</body>
+</html>

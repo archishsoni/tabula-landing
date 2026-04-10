@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security — Tabula</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="legal.css">
+</head>
+<body>
+    <nav>
+        <a href="/" class="nav-logo">Tabula</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+        </ul>
+    </nav>
+
+    <main class="legal-page">
+        <h1>Security</h1>
+        <p class="last-updated">How we protect your data and your clients' data</p>
+
+        <p>Bankruptcy attorneys handle some of the most sensitive financial information in legal practice. We built Tabula with the understanding that your clients trust you with their financial lives — and you need to trust us with that data. Here's how we earn it.</p>
+
+        <h2>Encryption</h2>
+        <p><strong>In transit:</strong> All data transmitted between your browser and our servers is encrypted using TLS 1.3. We enforce HSTS and do not support deprecated protocols.</p>
+        <p><strong>At rest:</strong> All stored data — including uploaded documents, extracted financial information, and generated petitions — is encrypted using AES-256. Encryption keys are managed through a dedicated key management service and rotated regularly.</p>
+
+        <h2>Data Isolation</h2>
+        <p>Each firm's data is logically isolated at the database level. No firm can access, query, or view another firm's data under any circumstances. Our architecture ensures that even internal Tabula employees cannot access client case data without explicit, audited authorization.</p>
+
+        <h2>Access Controls</h2>
+        <p>Tabula supports role-based access controls (RBAC) so firm administrators can manage who has access to which cases and features. We support multi-factor authentication (MFA) and recommend enabling it for all users.</p>
+
+        <h2>Infrastructure</h2>
+        <ul>
+            <li>Hosted on SOC 2 Type II certified cloud infrastructure</li>
+            <li>Data centers located in the United States</li>
+            <li>Automated backups with point-in-time recovery</li>
+            <li>DDoS protection and web application firewall (WAF)</li>
+            <li>99.9% uptime SLA</li>
+        </ul>
+
+        <h2>No Training on Your Data</h2>
+        <p>We do not use your client case data to train shared machine learning models. Any model improvements that incorporate usage patterns are done exclusively with anonymized, aggregated metadata — never with identifiable client information. Firm-specific intelligence (such as trustee pattern analysis) is derived solely from that firm's own data and is not shared across customers.</p>
+
+        <h2>Compliance</h2>
+        <ul>
+            <li><strong>SOC 2 Type II:</strong> Audit in progress</li>
+            <li><strong>ABA Model Rules:</strong> Designed to support compliance with Rule 1.6 (Confidentiality of Information) and Rule 5.3 (Supervision of Nonlawyer Assistance)</li>
+            <li><strong>State Bar Requirements:</strong> Architecture designed to meet data protection obligations across all U.S. jurisdictions</li>
+        </ul>
+
+        <h2>Vulnerability Management</h2>
+        <p>We conduct regular penetration testing through independent third-party security firms. We maintain an active vulnerability disclosure program. Critical vulnerabilities are patched within 24 hours of identification.</p>
+
+        <h2>Incident Response</h2>
+        <p>In the unlikely event of a security incident affecting client data, we will:</p>
+        <ul>
+            <li>Notify affected firms within 72 hours</li>
+            <li>Provide a detailed incident report including scope, impact, and remediation steps</li>
+            <li>Cooperate with any regulatory or bar association inquiries</li>
+        </ul>
+
+        <h2>Questions</h2>
+        <p>If you have security questions or need to report a vulnerability, contact our security team at <strong>security@tabula.law</strong>.</p>
+    </main>
+
+    <footer class="legal-footer">
+        <a href="/">Tabula</a>
+        <span>&copy; 2026 Tabula. All rights reserved.</span>
+    </footer>
+</body>
+</html>
